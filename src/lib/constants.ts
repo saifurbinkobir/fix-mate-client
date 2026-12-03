@@ -1,2 +1,16 @@
 export const HERO_IMAGE_URL =
   "https://i.ibb.co/1tCqhkvD/pexels-photo-6755092.jpg";
+
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+export const SERVICE_CATEGORIES = [
+  "Smartphone",
+  "Laptop & PC",
+  "AC",
+  "Refrigerator",
+  "TV",
+  "Washing Machine",
+  "Electrical",
+] as const;
+
+export const SERVICE_MODES = ["Home Visit", "Shop Drop-off"] as const;

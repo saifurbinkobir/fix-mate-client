@@ -4,4 +4,4 @@ export const authClient = createAuthClient({
   // The auth API is served by this same Next.js application.
 });
 
-export const { signIn, signUp, useSession } = authClient;
+export const { signIn, signUp, signOut, useSession } = authClient;
