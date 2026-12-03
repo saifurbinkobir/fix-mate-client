@@ -3,6 +3,14 @@ import type { ApiResponse, Service } from "@/types";
 export type CreateServiceInput = Omit<
   Service,
   | "_id"
+  | "approvalStatus"
+  | "isAvailable"
+  | "createdAt"
+>;
+
+export type UpdateServiceInput = Omit<
+  Service,
+  | "_id"
   | "technicianName"
   | "technicianEmail"
   | "approvalStatus"
@@ -10,15 +18,94 @@ export type CreateServiceInput = Omit<
   | "createdAt"
 >;
 
+function getApiUrl() {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+
+  if (!apiUrl) {
+    throw new Error("NEXT_PUBLIC_API_URL is not configured.");
+  }
+
+  return apiUrl;
+}
+
+async function readResponse<T>(response: Response) {
+  const result = (await response.json()) as ApiResponse<T>;
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "The service request failed.");
+  }
+
+  return result.data;
+}
+
 export async function createService(input: CreateServiceInput) {
-  const response = await fetch("/api/services", {
+  const response = await fetch(`${getApiUrl()}/api/services`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
-  const result = (await response.json()) as ApiResponse<Service>;
-  if (!response.ok || !result.success || !result.data) {
-    throw new Error(result.message || "Unable to create service.");
+
+  return readResponse<Service>(response);
+}
+
+export async function getTechnicianServices(technicianEmail: string) {
+  const query = encodeURIComponent(technicianEmail);
+  const response = await fetch(
+    `${getApiUrl()}/api/services?technicianEmail=${query}`
+  );
+
+  return (await readResponse<Service[]>(response)) ?? [];
+}
+
+export async function updateService(
+  serviceId: string,
+  technicianEmail: string,
+  input: UpdateServiceInput
+) {
+  const response = await fetch(`${getApiUrl()}/api/services/${serviceId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...input, technicianEmail }),
+  });
+
+  const service = await readResponse<Service>(response);
+
+  if (!service) {
+    throw new Error("The updated service was not returned.");
   }
-  return result.data;
+
+  return service;
+}
+
+export async function updateServiceAvailability(
+  serviceId: string,
+  technicianEmail: string,
+  isAvailable: boolean
+) {
+  const response = await fetch(`${getApiUrl()}/api/services/${serviceId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ technicianEmail, isAvailable }),
+  });
+
+  const service = await readResponse<Service>(response);
+
+  if (!service) {
+    throw new Error("The updated service was not returned.");
+  }
+
+  return service;
+}
+
+export async function deleteService(
+  serviceId: string,
+  technicianEmail: string
+) {
+  const response = await fetch(`${getApiUrl()}/api/services/${serviceId}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ technicianEmail }),
+  });
+
+  await readResponse<null>(response);
 }

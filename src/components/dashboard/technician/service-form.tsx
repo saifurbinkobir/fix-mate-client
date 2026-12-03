@@ -76,6 +76,8 @@ export default function ServiceForm({
         estimatedDuration: String(values.estimatedDuration || "").trim(),
         serviceMode: String(values.serviceMode) as (typeof SERVICE_MODES)[number],
         serviceArea: String(values.serviceArea || "").trim(),
+        technicianName,
+        technicianEmail,
       });
 
       toast.add({

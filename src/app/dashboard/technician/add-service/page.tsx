@@ -10,9 +10,7 @@ export default function AddServicePage() {
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
         <div className="mb-8">
-          <div className="flex size-11 items-center justify-center rounded-xl bg-teal-800 text-white">
-            <span className="text-lg font-bold">F</span>
-          </div>
+          
           <h1 className="mt-5 text-3xl font-bold text-slate-950">
             Add a service
           </h1>
