@@ -1,6 +1,14 @@
 import type { ApiResponse, Service } from "@/types";
 
-export type CreateServiceInput = Omit<Service, "_id" | "technicianName" | "technicianEmail" | "approvalStatus" | "isAvailable" | "createdAt">;
+export type CreateServiceInput = Omit<
+  Service,
+  | "_id"
+  | "technicianName"
+  | "technicianEmail"
+  | "approvalStatus"
+  | "isAvailable"
+  | "createdAt"
+>;
 
 export async function createService(input: CreateServiceInput) {
   const response = await fetch("/api/services", {

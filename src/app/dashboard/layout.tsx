@@ -17,5 +17,9 @@ async function ProtectedDashboard({ children }: DashboardLayoutProps) {
 }
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
-  return <Suspense fallback={<div className="min-h-screen bg-slate-50" />}><ProtectedDashboard>{children}</ProtectedDashboard></Suspense>;
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+      <ProtectedDashboard>{children}</ProtectedDashboard>
+    </Suspense>
+  );
 }
