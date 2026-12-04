@@ -57,6 +57,22 @@ export async function getTechnicianServices(technicianEmail: string) {
   return (await readResponse<Service[]>(response)) ?? [];
 }
 
+export async function getPublicServices() {
+  const response = await fetch(`${getApiUrl()}/api/services`);
+  const services = (await readResponse<Service[]>(response)) ?? [];
+
+  return services
+    .filter(
+      (service) =>
+        service.approvalStatus === "approved" && service.isAvailable
+    )
+    .sort(
+      (firstService, secondService) =>
+        new Date(secondService.createdAt).getTime() -
+        new Date(firstService.createdAt).getTime()
+    );
+}
+
 export async function updateService(
   serviceId: string,
   technicianEmail: string,

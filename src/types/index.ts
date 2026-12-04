@@ -31,3 +31,18 @@ export type ApiResponse<T> = {
   data?: T;
   message?: string;
 };
+
+export type AdminUser = {
+  _id: string;
+  name: string;
+  email: string;
+  image: string;
+  role: "customer" | "technician" | "admin";
+  createdAt: string;
+};
+
+export type AdminStats = {
+  totalUsers: number;
+  totalTechnicians: number;
+  pendingServices: number;
+};
