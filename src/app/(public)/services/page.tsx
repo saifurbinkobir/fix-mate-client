@@ -1,33 +1,111 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Suspense } from "react";
+import { SearchX } from "lucide-react";
 
 import ServiceCard from "@/components/services/service-card";
+import ServiceFilters from "@/components/services/service-filters";
+import ServiceGridSkeleton from "@/components/services/service-grid-skeleton";
 import { getPublicServices } from "@/lib/service-api";
 import type { Service } from "@/types";
 
-export default function ServicesPage() {
-  const [services, setServices] = useState<Service[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState("");
+type ServicesSearchParams = Record<string, string | string[] | undefined>;
 
-  useEffect(() => {
-    async function loadServices() {
-      try {
-        const publicServices = await getPublicServices();
-        setServices(publicServices);
-      } catch (error) {
-        setErrorMessage(
-          error instanceof Error ? error.message : "Unable to load services."
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    }
+type ServicesPageProps = {
+  searchParams: Promise<ServicesSearchParams>;
+};
 
-    loadServices();
-  }, []);
+// searchParams values can be a single string or an array, so pick the first.
+function readParam(value: string | string[] | undefined) {
+  if (Array.isArray(value)) return value[0] ?? "";
+  return value ?? "";
+}
 
+async function ServicesResults({
+  searchParams,
+}: {
+  searchParams: Promise<ServicesSearchParams>;
+}) {
+  const params = await searchParams;
+
+  const filters = {
+    search: readParam(params.search),
+    category: readParam(params.category),
+    serviceMode: readParam(params.serviceMode ?? params.mode),
+    sort: readParam(params.sort),
+  };
+
+  let services: Service[] = [];
+  let errorMessage = "";
+
+  try {
+    // The server does the searching, filtering and sorting inside MongoDB.
+    services = await getPublicServices(filters);
+  } catch (error) {
+    errorMessage =
+      error instanceof Error ? error.message : "Unable to load services.";
+  }
+
+  const hasActiveFilters = Boolean(
+    filters.search || filters.category || filters.serviceMode || filters.sort
+  );
+
+  return (
+    <div>
+      <ServiceFilters {...filters} />
+
+      {errorMessage ? (
+        <div className="mt-8 rounded-xl bg-red-50 p-5 text-red-700" role="alert">
+          <p>{errorMessage}</p>
+          <Link href="/services" className="mt-2 inline-block font-semibold underline">
+            Try again
+          </Link>
+        </div>
+      ) : null}
+
+      {!errorMessage && services.length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+          <SearchX className="mx-auto size-10 text-slate-400" aria-hidden="true" />
+          <h2 className="mt-4 text-xl font-semibold text-slate-900">
+            {hasActiveFilters
+              ? "No services match your filters"
+              : "No services are available yet"}
+          </h2>
+          <p className="mt-2 text-slate-600">
+            {hasActiveFilters
+              ? "Try a different search term, category or service mode."
+              : "Please check back soon for approved repair services."}
+          </p>
+          <Link
+            href={hasActiveFilters ? "/services" : "/"}
+            className="mt-5 inline-flex font-semibold text-teal-800 hover:underline"
+          >
+            {hasActiveFilters ? "Clear filters" : "Back to home"}
+          </Link>
+        </div>
+      ) : null}
+
+      {!errorMessage && services.length > 0 ? (
+        <>
+          <p className="mt-6 text-sm text-slate-600">
+            {services.length} service{services.length === 1 ? "" : "s"} found
+          </p>
+
+          <div className="mt-4 grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {services.map((service) => (
+              <ServiceCard
+                key={service._id}
+                service={service}
+                showServiceArea
+              />
+            ))}
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+export default function ServicesPage({ searchParams }: ServicesPageProps) {
   return (
     <main className="min-h-screen bg-slate-50 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -43,38 +121,9 @@ export default function ServicesPage() {
           </p>
         </div>
 
-        {isLoading ? (
-          <p className="mt-10 text-slate-600">Loading services...</p>
-        ) : null}
-
-        {!isLoading && errorMessage ? (
-          <p className="mt-10 rounded-xl bg-red-50 p-5 text-red-700">
-            {errorMessage}
-          </p>
-        ) : null}
-
-        {!isLoading && !errorMessage && services.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-            <h2 className="text-xl font-semibold text-slate-900">
-              No services are available yet
-            </h2>
-            <p className="mt-2 text-slate-600">
-              Please check back soon for approved repair services.
-            </p>
-          </div>
-        ) : null}
-
-        {!isLoading && !errorMessage && services.length > 0 ? (
-          <div className="mt-10 grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {services.map((service) => (
-              <ServiceCard
-                key={service._id}
-                service={service}
-                showServiceArea
-              />
-            ))}
-          </div>
-        ) : null}
+        <Suspense fallback={<ServiceGridSkeleton />}>
+          <ServicesResults searchParams={searchParams} />
+        </Suspense>
       </div>
     </main>
   );

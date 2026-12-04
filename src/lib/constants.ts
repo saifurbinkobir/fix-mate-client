@@ -15,6 +15,12 @@ export const SERVICE_CATEGORIES = [
 
 export const SERVICE_MODES = ["Home Visit", "Shop Drop-off"] as const;
 
+export const SERVICE_SORT_OPTIONS = [
+  { value: "newest", label: "Newest" },
+  { value: "price-asc", label: "Price: Low to High" },
+  { value: "price-desc", label: "Price: High to Low" },
+] as const;
+
 export const BOOKING_STATUSES = [
   "requested",
   "accepted",

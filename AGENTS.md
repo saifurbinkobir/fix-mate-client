@@ -131,13 +131,65 @@ Already set up — reuse it, do not replace it:
 - `cn` helper: `src/lib/utils.ts` re-exports it from the `cn` package. Import as
   `import { cn } from "@/lib/utils"`.
 - Path alias `@/*` → `src/*`.
-- Empty app: only the default `src/app/page.tsx` and root layout exist.
+- The client now includes public pages, BetterAuth sign-in/sign-up, role-based dashboard
+  routes, service management, repair requests, profile editing, and booking dashboards.
+- The Express/MongoDB server is in the sibling `fix-mate-server` repository.
 
-Not installed yet (add only when the task needs them):
+Installed and in use:
 
-- `better-auth`, `mongodb`, `sonner` (toasts), `recharts` (dashboard charts),
-  `date-fns` (dates), `zod` (validation), `jsonwebtoken`/`jose` (JWT verification if
-  the client needs to read claims). Ask before adding anything unusual.
+- `better-auth` and `mongodb` for authentication and the database adapter.
+- `recharts` and `date-fns` are dependencies, though dashboard charts are not implemented.
+- Base UI toast primitives are used; `sonner` is not installed.
+
+Not installed: `zod`, `jsonwebtoken`/`jose`, and Stripe's SDK. Add packages only when a
+task needs them. JWT hardening and Stripe integration are not implemented yet.
+
+### 3.1 Implementation status (checked 2026-12-04)
+
+This checklist tracks the requirements in this guide. Update it when implementation
+changes. “Implemented locally” does not mean the API is ready for deployment security.
+
+**Implemented locally**
+
+- Public home, about, service details, service cards, header, and footer.
+- BetterAuth sign-in/sign-up, role guards, technician service CRUD, and admin user/service
+  management.
+- Repair request creation, customer/technician/admin booking pages, and the booking status
+  transitions in the Express API.
+- Shared profile editing, ImgBB upload, user photo fallbacks, profile summaries, and
+  dashboard statistics for customer, technician, and admin.
+- Challenge 1: `GET /api/services` searches (escaped regex on title/category), filters by
+  category and service mode, sorts (`newest`, `price-asc`, `price-desc`) and limits inside
+  MongoDB. `/services` is a Server Component with a Suspense-wrapped results section that
+  reads `?search=&category=&serviceMode=&sort=` from the URL, so filters survive reload.
+  Home featured services load with `sort=newest&limit=6`; no client `filter`/`sort` remains.
+
+**Remaining from the assignment**
+
+- [ ] Stripe checkout, success/cancel pages, payment history, admin transactions/revenue,
+  idempotent payment verification, and the Challenge 4 webhook.
+- [ ] Challenge 2: JWT verification and role middleware. The server auth middleware is
+  currently a no-op; email values sent by the client are not trusted identity.
+- [ ] Challenge 3 payment gate and deployment-ready ownership enforcement. Booking status
+  transitions and final-amount validation exist, but API identity is not authenticated.
+- [ ] At least one chart on each dashboard overview.
+- [ ] Custom global `loading.tsx`, `error.tsx`, and `not-found.tsx` states.
+- [ ] Full seed data: two technicians, twelve approved services, varied bookings, and an
+  admin account. The current seed script only creates users.
+- [ ] Replace the starter README with the required project, setup, credentials, feature,
+  stack, and package documentation.
+- [ ] Complete responsive/manual end-to-end checks and resolve full build/lint failures.
+- [ ] Reach the required commit counts: client 16/20; server 10/12 (checked 2026-12-04).
+
+**Most recent verification**
+
+- Challenge 1 verified against the running API: `category`, `serviceMode`, `search` (title
+  and category), all three sorts, `limit`, invalid filter/sort fallback, and 404 for a
+  malformed service id. `/services` filtered URLs returned the expected cards server-side.
+- TypeScript, targeted ESLint, and `npm run build` passed for the Challenge 1 changes.
+- Full ESLint last reported existing React effect-rule errors in `src/components/ui/carousel.tsx`
+  and `src/hooks/use-mobile.ts`.
+- The last production build could not fetch Geist from Google Fonts in the current environment.
 
 ---
 
@@ -618,27 +670,29 @@ IMGBB_API_KEY=...
 
 ## 16. Recommended build order (one step at a time)
 
-1. Design tokens + shared UI (`button`, `input`, `card`, `badge`, `dialog`, `toast`).
-2. Public layout: navbar, footer, 404, error, loading.
-3. Home page sections.
-4. BetterAuth setup + sign-up/sign-in + role redirects.
-5. Services browse + details (static first, then API).
-6. Challenge 1 search/filter/sort (server + URL state).
-7. Repair request form + booking creation rules.
-8. Dashboard layout + role guards.
-9. Customer dashboard (overview, bookings, payments).
-10. Technician dashboard (add, my services CRUD, requests).
-11. Admin dashboard (users, services, bookings, transactions).
-12. Update Profile + ImgBB upload.
-13. Stripe checkout + success/cancel + idempotency.
-14. Challenge 2 middlewares/ownership hardening.
-15. Challenge 3 pipeline/payment gate hardening.
-16. Challenge 4 webhook.
-17. Seed data, charts, empty/loading/error polish, responsive pass.
-18. README + deployment checks.
+1. [x] Design tokens + shared UI (`button`, `input`, `card`, `badge`, `dialog`, `toast`).
+2. [ ] Public layout polish: navbar/footer exist; custom 404, error, and loading pages remain.
+3. [x] Home page sections.
+4. [x] BetterAuth setup, sign-up/sign-in, and role redirects (JWT API auth is step 14).
+5. [x] Services browse and details are connected to the API.
+6. [ ] Challenge 1 server-side search/filter/sort and URL state.
+7. [x] Repair request form and booking creation/status workflow (local API, no JWT).
+8. [x] Dashboard layout and Next.js route role guards.
+9. [ ] Customer overview and bookings exist; payment history remains.
+10. [x] Technician add-service, service management, requests, and overview stats.
+11. [ ] Admin users/services/bookings exist; transactions and revenue remain.
+12. [x] Update Profile and ImgBB upload.
+13. [ ] Stripe checkout, success/cancel pages, verification, and idempotency.
+14. [ ] Challenge 2 JWT middleware and authenticated ownership checks.
+15. [ ] Challenge 3 payment gate and deployment-ready ownership (status transitions and
+    final-amount validation exist locally).
+16. [ ] Challenge 4 Stripe webhook.
+17. [ ] Full seed data, dashboard charts, loading/error/empty polish, and responsive pass.
+18. [ ] README and deployment checks.
 
-Do not start a later step while an earlier one is broken. Each step ends with a working
-`npm run build` and a quick manual click-through.
+Continue from the earliest unfinished prerequisite, but do not repeat completed work.
+Each feature should finish with a successful build and a quick manual click-through when
+the environment allows it.
 
 ---
 

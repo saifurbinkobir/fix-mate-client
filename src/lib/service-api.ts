@@ -57,20 +57,36 @@ export async function getTechnicianServices(technicianEmail: string) {
   return (await readResponse<Service[]>(response)) ?? [];
 }
 
-export async function getPublicServices() {
-  const response = await fetch(`${getApiUrl()}/api/services`);
-  const services = (await readResponse<Service[]>(response)) ?? [];
+export type PublicServiceFilters = {
+  search?: string;
+  category?: string;
+  serviceMode?: string;
+  sort?: string;
+  limit?: number;
+};
 
-  return services
-    .filter(
-      (service) =>
-        service.approvalStatus === "approved" && service.isAvailable
-    )
-    .sort(
-      (firstService, secondService) =>
-        new Date(secondService.createdAt).getTime() -
-        new Date(firstService.createdAt).getTime()
-    );
+function buildServiceQuery(filters: PublicServiceFilters) {
+  const params = new URLSearchParams();
+
+  if (filters.search?.trim()) params.set("search", filters.search.trim());
+  if (filters.category) params.set("category", filters.category);
+  if (filters.serviceMode) params.set("serviceMode", filters.serviceMode);
+  if (filters.sort) params.set("sort", filters.sort);
+  if (filters.limit) params.set("limit", String(filters.limit));
+
+  return params.toString();
+}
+
+export async function getPublicServices(filters: PublicServiceFilters = {}) {
+  const query = buildServiceQuery(filters);
+  const response = await fetch(
+    `${getApiUrl()}/api/services${query ? `?${query}` : ""}`,
+    { cache: "no-store" }
+  );
+
+  // The API already returns only approved, available and matching services,
+  // so the client must not filter or sort the list again.
+  return (await readResponse<Service[]>(response)) ?? [];
 }
 
 export async function getServiceById(serviceId: string) {

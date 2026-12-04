@@ -18,8 +18,11 @@ export default function FeaturedServices() {
   useEffect(() => {
     async function loadFeaturedServices() {
       try {
-        const publicServices = await getPublicServices();
-        setServices(publicServices.slice(0, 6));
+        const publicServices = await getPublicServices({
+          sort: "newest",
+          limit: 6,
+        });
+        setServices(publicServices);
       } catch (error) {
         setErrorMessage(
           error instanceof Error ? error.message : "Unable to load services."
