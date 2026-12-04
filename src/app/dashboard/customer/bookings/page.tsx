@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { BookingStatusBadge, PaymentStatusBadge } from "@/components/bookings/status-badge";
+import { LoadingState } from "@/components/shared/loading-state";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -133,10 +135,16 @@ export default function CustomerBookingsPage() {
         <h1 className="mt-1 text-3xl font-semibold text-slate-950">My Bookings</h1>
         <p className="mt-2 text-slate-600">Track repair requests and their payment status.</p>
       </header>
-      {isLoading ? <p className="text-slate-600">Loading bookings...</p> : null}
+      {isLoading ? <LoadingState label="Loading bookings..." /> : null}
       {errorMessage ? <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{errorMessage}</p> : null}
       {!isLoading && !errorMessage && bookings.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600">You have no repair bookings yet.</div>
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          <h2 className="text-lg font-semibold text-slate-900">You have no repair bookings yet</h2>
+          <p className="mt-2 text-slate-600">Browse approved services and send your first repair request.</p>
+          <Button className="mt-4 bg-teal-800 hover:bg-teal-700" render={<Link href="/services" />}>
+            Browse Services
+          </Button>
+        </div>
       ) : null}
       {!isLoading && !errorMessage && bookings.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

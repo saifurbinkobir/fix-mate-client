@@ -1,8 +1,10 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
 
 import { BookingStatusBadge, PaymentStatusBadge } from "@/components/bookings/status-badge";
+import { LoadingState } from "@/components/shared/loading-state";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -102,10 +104,28 @@ export default function TechnicianRequestsPage() {
           </SelectContent>
         </Select>
       </div>
-      {isLoading ? <p className="text-slate-600">Loading requests...</p> : null}
+      {isLoading ? <LoadingState label="Loading requests..." /> : null}
       {errorMessage ? <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{errorMessage}</p> : null}
       {!isLoading && !errorMessage && visibleBookings.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600">No requests match this status.</div>
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          {filter === "all" ? (
+            <>
+              <h2 className="text-lg font-semibold text-slate-900">No repair requests yet</h2>
+              <p className="mt-2 text-slate-600">Customer requests for your services will appear here.</p>
+              <Button className="mt-4 bg-teal-800 hover:bg-teal-700" render={<Link href="/dashboard/technician/my-services" />}>
+                View My Services
+              </Button>
+            </>
+          ) : (
+            <>
+              <h2 className="text-lg font-semibold text-slate-900">No requests with this status</h2>
+              <p className="mt-2 text-slate-600">Try another status or show every request.</p>
+              <Button className="mt-4" variant="outline" onClick={() => setFilter("all")}>
+                Show all requests
+              </Button>
+            </>
+          )}
+        </div>
       ) : null}
       {!isLoading && !errorMessage && visibleBookings.length > 0 ? (
         <div className="space-y-4">

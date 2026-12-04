@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { LoadingState } from "@/components/shared/loading-state";
 import { getCustomerPayments } from "@/lib/payment-api";
 import type { Payment } from "@/types";
 
@@ -39,7 +40,7 @@ export default function CustomerPaymentsPage() {
           <p className="mt-2 text-slate-600">Every repair you have paid for.</p>
         </header>
 
-        {isLoading ? <p className="text-slate-600">Loading payments...</p> : null}
+        {isLoading ? <LoadingState label="Loading payments..." /> : null}
         {errorMessage ? (
           <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{errorMessage}</p>
         ) : null}
