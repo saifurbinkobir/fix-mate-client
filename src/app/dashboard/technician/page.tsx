@@ -6,6 +6,7 @@ import ProfileOverview from "@/components/dashboard/profile-overview";
 import ChartCard from "@/components/dashboard/chart-card";
 import StatCard from "@/components/dashboard/stat-card";
 import { useDashboardUser } from "@/components/dashboard/dashboard-shell";
+import { LoadingState } from "@/components/shared/loading-state";
 import { getTechnicianBookings } from "@/lib/booking-api";
 import { buildBookingsByStatus } from "@/lib/chart-data";
 import { getTechnicianServices } from "@/lib/service-api";
@@ -61,7 +62,7 @@ export default function TechnicianDashboardPage() {
         <ProfileOverview user={user} />
 
         {errorMessage ? <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{errorMessage}</p> : null}
-        {isLoading ? <p className="text-slate-600">Loading dashboard stats...</p> : null}
+        {isLoading ? <LoadingState label="Loading dashboard stats..." /> : null}
         {stats ? (
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             <StatCard label="Total Services" value={stats.totalServices} />

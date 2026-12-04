@@ -15,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { LoadingState } from "@/components/shared/loading-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -354,7 +355,7 @@ export default function MyServicesTable() {
   }
 
   if (isLoading) {
-    return <p className="text-sm text-slate-600">Loading your services...</p>;
+    return <LoadingState label="Loading your services..." />;
   }
 
   if (services.length === 0) {

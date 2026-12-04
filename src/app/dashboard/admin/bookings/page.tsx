@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { BookingStatusBadge, PaymentStatusBadge } from "@/components/bookings/status-badge";
+import { LoadingState } from "@/components/shared/loading-state";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BOOKING_STATUSES } from "@/lib/constants";
 import { getAllBookings } from "@/lib/booking-api";
@@ -53,7 +54,7 @@ export default function AdminBookingsPage() {
           </SelectContent>
         </Select>
       </div>
-      {isLoading ? <p className="text-slate-600">Loading bookings...</p> : null}
+      {isLoading ? <LoadingState label="Loading bookings..." /> : null}
       {errorMessage ? <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{errorMessage}</p> : null}
       {!isLoading && !errorMessage && visibleBookings.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600">No bookings match this status.</div>

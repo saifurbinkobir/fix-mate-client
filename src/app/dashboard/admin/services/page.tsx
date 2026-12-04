@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { useDashboardUser } from "@/components/dashboard/dashboard-shell";
+import { LoadingState } from "@/components/shared/loading-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -134,7 +135,7 @@ export default function AdminServicesPage() {
           </Select>
         </div>
 
-        {isLoading ? <p className="text-slate-600">Loading services...</p> : null}
+        {isLoading ? <LoadingState label="Loading services..." /> : null}
 
         {!isLoading && services.length === 0 ? (
           <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-600">

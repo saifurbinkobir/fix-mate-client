@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import PaymentSuccess from "@/components/payments/payment-success";
+import { LoadingState } from "@/components/shared/loading-state";
 import { requireCustomer } from "@/lib/customer-guard";
 
 export const metadata: Metadata = {
@@ -12,9 +14,8 @@ type PaymentSuccessPageProps = {
   searchParams: Promise<{ session_id?: string | string[] }>;
 };
 
-export default async function PaymentSuccessPage({
-  searchParams,
-}: PaymentSuccessPageProps) {
+// This part reads the session and search params, so it sits inside Suspense.
+async function PaymentSuccessContent({ searchParams }: PaymentSuccessPageProps) {
   const { session_id } = await searchParams;
   const sessionId = typeof session_id === "string" ? session_id : "";
 
@@ -41,5 +42,25 @@ export default async function PaymentSuccessPage({
         <PaymentSuccess sessionId={sessionId} />
       </section>
     </main>
+  );
+}
+
+function PaymentSuccessFallback() {
+  return (
+    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-2xl space-y-6">
+        <LoadingState label="Checking your payment..." />
+      </section>
+    </main>
+  );
+}
+
+export default function PaymentSuccessPage({
+  searchParams,
+}: PaymentSuccessPageProps) {
+  return (
+    <Suspense fallback={<PaymentSuccessFallback />}>
+      <PaymentSuccessContent searchParams={searchParams} />
+    </Suspense>
   );
 }

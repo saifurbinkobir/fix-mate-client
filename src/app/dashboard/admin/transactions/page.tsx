@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Receipt } from "lucide-react";
 
+import { LoadingState } from "@/components/shared/loading-state";
 import { getAdminPayments } from "@/lib/admin-api";
 import type { Payment } from "@/types";
 
@@ -64,7 +65,7 @@ export default function AdminTransactionsPage() {
           </p>
         </article>
 
-        {isLoading ? <p className="text-slate-600">Loading transactions...</p> : null}
+        {isLoading ? <LoadingState label="Loading transactions..." /> : null}
         {errorMessage ? (
           <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">
             {errorMessage}

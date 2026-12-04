@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import ServiceCard from "@/components/services/service-card";
+import { LoadingState } from "@/components/shared/loading-state";
 import { buttonVariants } from "@/components/ui/button";
 import { getPublicServices } from "@/lib/service-api";
 import { cn } from "@/lib/utils";
@@ -68,7 +69,9 @@ export default function FeaturedServices() {
         </div>
 
         {isLoading ? (
-          <p className="mt-10 text-slate-600">Loading featured services...</p>
+          <div className="mt-10">
+            <LoadingState label="Loading featured services..." />
+          </div>
         ) : null}
 
         {!isLoading && errorMessage ? (

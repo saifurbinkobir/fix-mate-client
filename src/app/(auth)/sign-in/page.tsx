@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, Suspense, useState } from "react";
+import { FormEvent, Suspense, useEffect, useState } from "react";
 import { Globe2, LoaderCircle, Wrench } from "lucide-react";
 
+import { LoadingState } from "@/components/shared/loading-state";
 import { Button } from "@/components/ui/button";
-import { signIn } from "@/lib/auth-client";
+import { signIn, useSession } from "@/lib/auth-client";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 
@@ -19,8 +20,16 @@ function dashboardForRole(role: unknown) {
 function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { data: session, isPending } = useSession();
   const [isLoading, setIsLoading] = useState(false);
   const redirectPath = searchParams.get("redirect") || "";
+
+  // A signed-in user should never see the sign-in form again.
+  useEffect(() => {
+    if (!isPending && session) {
+      router.replace(redirectPath || dashboardForRole(session.user.role));
+    }
+  }, [isPending, session, redirectPath, router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,6 +65,11 @@ function SignInForm() {
 
   return (
     <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-slate-50 px-4 py-12">
+      {isPending ? (
+        <div className="w-full max-w-md">
+          <LoadingState label="Checking your session..." />
+        </div>
+      ) : (
       <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-8 text-center"><span className="mx-auto flex size-11 items-center justify-center rounded-xl bg-teal-800 text-white"><Wrench className="size-5" aria-hidden="true" /></span><h1 className="mt-5 text-2xl font-bold text-slate-950">Welcome back</h1><p className="mt-2 text-sm text-slate-600">Sign in to continue with FixMate.</p></div>
         <form className="space-y-4" onSubmit={handleSubmit}>
@@ -67,6 +81,7 @@ function SignInForm() {
         <Button variant="outline" className="h-10 w-full" disabled={isLoading} type="button" onClick={handleGoogleSignIn}><Globe2 />Continue with Google</Button>
         <p className="mt-6 text-center text-sm text-slate-600">New to FixMate? <Link className="font-semibold text-teal-800 hover:underline" href={`/sign-up${redirectPath ? `?redirect=${encodeURIComponent(redirectPath)}` : ""}`}>Create an account</Link></p>
       </section>
+      )}
     </main>
   );
 }

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { XCircle } from "lucide-react";
 
+import { LoadingState } from "@/components/shared/loading-state";
 import { buttonVariants } from "@/components/ui/button";
 import { requireCustomer } from "@/lib/customer-guard";
 import { cn } from "@/lib/utils";
@@ -11,9 +13,8 @@ export const metadata: Metadata = {
   description: "Your FixMate payment was cancelled.",
 };
 
-// Stripe sends the customer here when they close the checkout page.
-// Nothing is saved to the database on this page.
-export default async function PaymentCancelPage() {
+// The guard reads the session, so it sits inside Suspense.
+async function PaymentCancelContent() {
   await requireCustomer("/payment/cancel");
 
   return (
@@ -53,5 +54,25 @@ export default async function PaymentCancelPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+function PaymentCancelFallback() {
+  return (
+    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-2xl space-y-6">
+        <LoadingState label="Checking your access..." />
+      </section>
+    </main>
+  );
+}
+
+// Stripe sends the customer here when they close the checkout page.
+// Nothing is saved to the database on this page.
+export default function PaymentCancelPage() {
+  return (
+    <Suspense fallback={<PaymentCancelFallback />}>
+      <PaymentCancelContent />
+    </Suspense>
   );
 }

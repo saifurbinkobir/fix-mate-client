@@ -6,6 +6,7 @@ import ProfileOverview from "@/components/dashboard/profile-overview";
 import ChartCard from "@/components/dashboard/chart-card";
 import StatCard from "@/components/dashboard/stat-card";
 import { useDashboardUser } from "@/components/dashboard/dashboard-shell";
+import { LoadingState } from "@/components/shared/loading-state";
 import { getAdminStats } from "@/lib/admin-api";
 import type { AdminStats } from "@/types";
 
@@ -54,7 +55,7 @@ export default function AdminDashboard() {
             <StatCard label="Pending Services" value={stats.pendingServices} />
           </div>
         ) : !errorMessage ? (
-          <p className="text-slate-600">Loading admin stats...</p>
+          <LoadingState label="Loading admin stats..." />
         ) : null}
 
         {stats ? (
