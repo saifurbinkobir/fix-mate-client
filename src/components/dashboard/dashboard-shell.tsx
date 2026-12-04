@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 
 import BrandLogo from "@/components/layout/brand-logo";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -33,7 +33,11 @@ export type DashboardUser = {
   id: string;
   name: string;
   email: string;
+  image?: string | null;
   role?: string;
+  phone?: string;
+  area?: string;
+  bio?: string;
 };
 
 type DashboardShellProps = {
@@ -56,17 +60,20 @@ const menuItems: Record<string, MenuItem[]> = {
     { label: "Services", href: "/dashboard/admin/services", icon: BriefcaseBusiness },
     { label: "Transactions", href: "/dashboard/admin/transactions", icon: Receipt },
     { label: "Users", href: "/dashboard/admin/users", icon: Users },
+    { label: "Update Profile", href: "/dashboard/profile", icon: Settings },
   ],
   technician: [
     { label: "Dashboard", href: "/dashboard/technician", icon: Home },
     { label: "Add Service", href: "/dashboard/technician/add-service", icon: Wrench },
     { label: "My Services", href: "/dashboard/technician/my-services", icon: BriefcaseBusiness },
     { label: "Requests", href: "/dashboard/technician/requests", icon: ClipboardList },
+    { label: "Update Profile", href: "/dashboard/profile", icon: Settings },
   ],
   customer: [
     { label: "Dashboard", href: "/dashboard/customer", icon: Home },
     { label: "Bookings", href: "/dashboard/customer/bookings", icon: ClipboardList },
     { label: "Payments", href: "/dashboard/customer/payments", icon: Receipt },
+    { label: "Update Profile", href: "/dashboard/profile", icon: Settings },
   ],
 };
 
@@ -171,6 +178,7 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
             </Button>
             <span className="font-bold text-slate-950">FixMate</span>
             <Avatar size="sm">
+              <AvatarImage src={user.image || undefined} alt={user.name} />
               <AvatarFallback>{getInitial(user.name)}</AvatarFallback>
             </Avatar>
           </header>
@@ -192,6 +200,7 @@ function UserMenu({ user, onNavigate, onSignOut }: UserMenuProps) {
     <DropdownMenu>
       <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-slate-50">
         <Avatar>
+          <AvatarImage src={user.image || undefined} alt={user.name} />
           <AvatarFallback>{getInitial(user.name)}</AvatarFallback>
         </Avatar>
         <span className="min-w-0 flex-1">
