@@ -2,6 +2,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import RequestRepairDialog from "@/components/services/request-repair-dialog";
 import { getServiceById } from "@/lib/service-api";
 
 type ServiceDetailsPageProps = {
@@ -32,7 +33,7 @@ async function ServiceDetails({ params }: ServiceDetailsPageProps) {
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-            <div className="relative aspect-[4/3] min-h-80">
+            <div className="relative aspect-4/3 min-h-80">
               <Image
                 src={service.image}
                 alt={service.title}
@@ -116,6 +117,7 @@ async function ServiceDetails({ params }: ServiceDetailsPageProps) {
                 </div>
               </div>
             </div>
+            <RequestRepairDialog service={service} />
           </div>
         </div>
       </div>

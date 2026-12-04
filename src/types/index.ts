@@ -43,6 +43,46 @@ export type ApiResponse<T> = {
   message?: string;
 };
 
+export type BookingStatus =
+  | "requested"
+  | "accepted"
+  | "rejected"
+  | "in-progress"
+  | "completed"
+  | "cancelled";
+
+export type PaymentStatus = "unpaid" | "paid";
+
+export type Booking = {
+  _id: string;
+  serviceId: string;
+  serviceTitle: string;
+  serviceImage: string;
+  category: ServiceCategory;
+  basePrice: number;
+  technicianName: string;
+  technicianEmail: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  address: string;
+  preferredDate: string;
+  problemDescription: string;
+  status: BookingStatus;
+  finalAmount: number;
+  paymentStatus: PaymentStatus;
+};
+
+export type CreateBookingInput = {
+  serviceId: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  address: string;
+  preferredDate: string;
+  problemDescription: string;
+};
+
 export type AdminUser = {
   _id: string;
   name: string;

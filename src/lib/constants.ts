@@ -14,3 +14,20 @@ export const SERVICE_CATEGORIES = [
 ] as const;
 
 export const SERVICE_MODES = ["Home Visit", "Shop Drop-off"] as const;
+
+export const BOOKING_STATUSES = [
+  "requested",
+  "accepted",
+  "in-progress",
+  "completed",
+  "rejected",
+  "cancelled",
+] as const;
+
+export const TECHNICIAN_BOOKING_FILTERS = [
+  "all",
+  "requested",
+  "accepted",
+  "in-progress",
+  "completed",
+] as const;
