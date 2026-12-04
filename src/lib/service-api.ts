@@ -1,4 +1,4 @@
-import type { ApiResponse, Service } from "@/types";
+import type { ApiResponse, Service, ServiceDetails } from "@/types";
 
 export type CreateServiceInput = Omit<
   Service,
@@ -71,6 +71,18 @@ export async function getPublicServices() {
         new Date(secondService.createdAt).getTime() -
         new Date(firstService.createdAt).getTime()
     );
+}
+
+export async function getServiceById(serviceId: string) {
+  const response = await fetch(`${getApiUrl()}/api/services/${serviceId}`, {
+    cache: "no-store",
+  });
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  return readResponse<ServiceDetails>(response);
 }
 
 export async function updateService(

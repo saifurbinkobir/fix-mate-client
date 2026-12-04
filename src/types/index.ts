@@ -26,6 +26,17 @@ export type Service = {
   createdAt: string;
 };
 
+export type TechnicianSummary = {
+  name: string;
+  image: string;
+  area: string;
+  bio: string;
+};
+
+export type ServiceDetails = Service & {
+  technician: TechnicianSummary;
+};
+
 export type ApiResponse<T> = {
   success: boolean;
   data?: T;
