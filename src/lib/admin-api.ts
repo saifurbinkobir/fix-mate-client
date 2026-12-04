@@ -1,4 +1,10 @@
-import type { AdminStats, AdminUser, ApiResponse, Service } from "@/types";
+import type {
+  AdminPaymentsSummary,
+  AdminStats,
+  AdminUser,
+  ApiResponse,
+  Service,
+} from "@/types";
 
 function getApiUrl() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -31,6 +37,17 @@ export async function getAdminStats() {
 export async function getAdminUsers() {
   const response = await fetch(`${getApiUrl()}/api/admin/users`);
   return (await readAdminResponse<AdminUser[]>(response)) ?? [];
+}
+
+// Every payment in the database plus the total revenue, for the admin table.
+export async function getAdminPayments() {
+  const response = await fetch(`${getApiUrl()}/api/admin/payments`, {
+    cache: "no-store",
+  });
+
+  const summary = await readAdminResponse<AdminPaymentsSummary>(response);
+  if (!summary) throw new Error("Admin payments were not returned.");
+  return summary;
 }
 
 export async function updateUserRole(

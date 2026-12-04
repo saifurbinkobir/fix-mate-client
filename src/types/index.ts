@@ -129,3 +129,9 @@ export type CheckoutSession = {
   url: string;
   sessionId: string;
 };
+
+// Everything the admin transactions page shows.
+export type AdminPaymentsSummary = {
+  payments: Payment[];
+  totalRevenue: number;
+};
