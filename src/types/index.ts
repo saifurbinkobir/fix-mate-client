@@ -92,8 +92,17 @@ export type AdminUser = {
   createdAt: string;
 };
 
+// One bar in a dashboard chart: the label under the bar and how many items it has.
+export type ChartDataPoint = {
+  label: string;
+  count: number;
+};
+
 export type AdminStats = {
   totalUsers: number;
   totalTechnicians: number;
   pendingServices: number;
+  usersByRole: ChartDataPoint[];
+  servicesByApproval: ChartDataPoint[];
+  bookingsByStatus: ChartDataPoint[];
 };

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import ProfileOverview from "@/components/dashboard/profile-overview";
+import ChartCard from "@/components/dashboard/chart-card";
 import StatCard from "@/components/dashboard/stat-card";
 import { useDashboardUser } from "@/components/dashboard/dashboard-shell";
 import { getAdminStats } from "@/lib/admin-api";
@@ -54,6 +55,29 @@ export default function AdminDashboard() {
           </div>
         ) : !errorMessage ? (
           <p className="text-slate-600">Loading admin stats...</p>
+        ) : null}
+
+        {stats ? (
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <ChartCard
+              title="Users by role"
+              description="Who uses FixMate right now."
+              data={stats.usersByRole}
+              valueLabel="Users"
+            />
+            <ChartCard
+              title="Services by approval"
+              description="Approved, pending and rejected repair services."
+              data={stats.servicesByApproval}
+              valueLabel="Services"
+            />
+            <ChartCard
+              title="Bookings by status"
+              description="Every repair request across the platform."
+              data={stats.bookingsByStatus}
+              valueLabel="Bookings"
+            />
+          </div>
         ) : null}
       </section>
     </main>

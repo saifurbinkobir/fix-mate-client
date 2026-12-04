@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 
 import ProfileOverview from "@/components/dashboard/profile-overview";
+import ChartCard from "@/components/dashboard/chart-card";
 import StatCard from "@/components/dashboard/stat-card";
 import { useDashboardUser } from "@/components/dashboard/dashboard-shell";
 import { getCustomerBookings } from "@/lib/booking-api";
+import { buildBookingsByStatus } from "@/lib/chart-data";
 import type { Booking } from "@/types";
 
 type CustomerStats = {
@@ -16,6 +18,7 @@ type CustomerStats = {
 
 export default function CustomerDashboardPage() {
   const user = useDashboardUser();
+  const [bookings, setBookings] = useState<Booking[]>([]);
   const [stats, setStats] = useState<CustomerStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -23,13 +26,16 @@ export default function CustomerDashboardPage() {
   useEffect(() => {
     async function loadDashboard() {
       try {
-        const bookings: Booking[] = await getCustomerBookings(user.email);
+        const customerBookings: Booking[] = await getCustomerBookings(user.email);
+
+        // The same list feeds both the stat cards and the chart.
+        setBookings(customerBookings);
         setStats({
-          totalRequests: bookings.length,
-          activeJobs: bookings.filter((booking) =>
+          totalRequests: customerBookings.length,
+          activeJobs: customerBookings.filter((booking) =>
             ["requested", "accepted", "in-progress"].includes(booking.status)
           ).length,
-          completedJobs: bookings.filter((booking) => booking.status === "completed").length,
+          completedJobs: customerBookings.filter((booking) => booking.status === "completed").length,
         });
       } catch (error) {
         setErrorMessage(error instanceof Error ? error.message : "Unable to load dashboard stats.");
@@ -59,6 +65,17 @@ export default function CustomerDashboardPage() {
             <StatCard label="Total Requests" value={stats.totalRequests} />
             <StatCard label="Active Jobs" value={stats.activeJobs} />
             <StatCard label="Completed Jobs" value={stats.completedJobs} />
+          </div>
+        ) : null}
+
+        {stats ? (
+          <div className="grid gap-5 xl:grid-cols-2">
+            <ChartCard
+              title="Bookings by status"
+              description="Where each of your repair requests stands right now."
+              data={buildBookingsByStatus(bookings)}
+              valueLabel="Bookings"
+            />
           </div>
         ) : null}
       </section>

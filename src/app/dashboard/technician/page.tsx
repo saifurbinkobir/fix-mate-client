@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 
 import ProfileOverview from "@/components/dashboard/profile-overview";
+import ChartCard from "@/components/dashboard/chart-card";
 import StatCard from "@/components/dashboard/stat-card";
 import { useDashboardUser } from "@/components/dashboard/dashboard-shell";
 import { getTechnicianBookings } from "@/lib/booking-api";
+import { buildBookingsByStatus } from "@/lib/chart-data";
 import { getTechnicianServices } from "@/lib/service-api";
 import type { Booking, Service } from "@/types";
 
@@ -17,6 +19,7 @@ type TechnicianStats = {
 
 export default function TechnicianDashboardPage() {
   const user = useDashboardUser();
+  const [bookings, setBookings] = useState<Booking[]>([]);
   const [stats, setStats] = useState<TechnicianStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -24,14 +27,17 @@ export default function TechnicianDashboardPage() {
   useEffect(() => {
     async function loadDashboard() {
       try {
-        const [services, bookings]: [Service[], Booking[]] = await Promise.all([
+        const [services, technicianBookings]: [Service[], Booking[]] = await Promise.all([
           getTechnicianServices(user.email),
           getTechnicianBookings(user.email),
         ]);
+
+        // Keep the booking list so the chart can count it by status.
+        setBookings(technicianBookings);
         setStats({
           totalServices: services.length,
           approvedServices: services.filter((service) => service.approvalStatus === "approved").length,
-          pendingRequests: bookings.filter((booking) => booking.status === "requested").length,
+          pendingRequests: technicianBookings.filter((booking) => booking.status === "requested").length,
         });
       } catch (error) {
         setErrorMessage(error instanceof Error ? error.message : "Unable to load dashboard stats.");
@@ -61,6 +67,17 @@ export default function TechnicianDashboardPage() {
             <StatCard label="Total Services" value={stats.totalServices} />
             <StatCard label="Approved Services" value={stats.approvedServices} />
             <StatCard label="Pending Requests" value={stats.pendingRequests} />
+          </div>
+        ) : null}
+
+        {stats ? (
+          <div className="grid gap-5 xl:grid-cols-2">
+            <ChartCard
+              title="Jobs by status"
+              description="How your customer repair jobs are progressing."
+              data={buildBookingsByStatus(bookings)}
+              valueLabel="Jobs"
+            />
           </div>
         ) : null}
       </section>
