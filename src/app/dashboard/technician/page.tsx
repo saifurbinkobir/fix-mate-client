@@ -1,41 +1,69 @@
 "use client";
 
-import Link from "next/link";
+import { useEffect, useState } from "react";
 
+import ProfileOverview from "@/components/dashboard/profile-overview";
+import StatCard from "@/components/dashboard/stat-card";
 import { useDashboardUser } from "@/components/dashboard/dashboard-shell";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { getTechnicianBookings } from "@/lib/booking-api";
+import { getTechnicianServices } from "@/lib/service-api";
+import type { Booking, Service } from "@/types";
+
+type TechnicianStats = {
+  totalServices: number;
+  approvedServices: number;
+  pendingRequests: number;
+};
 
 export default function TechnicianDashboardPage() {
   const user = useDashboardUser();
-  const hasMissingProfileDetails =
-    !user.phone?.trim() ||
-    !user.area?.trim() ||
-    !user.bio?.trim() ||
-    !user.image?.trim();
+  const [stats, setStats] = useState<TechnicianStats | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    async function loadDashboard() {
+      try {
+        const [services, bookings]: [Service[], Booking[]] = await Promise.all([
+          getTechnicianServices(user.email),
+          getTechnicianBookings(user.email),
+        ]);
+        setStats({
+          totalServices: services.length,
+          approvedServices: services.filter((service) => service.approvalStatus === "approved").length,
+          pendingRequests: bookings.filter((booking) => booking.status === "requested").length,
+        });
+      } catch (error) {
+        setErrorMessage(error instanceof Error ? error.message : "Unable to load dashboard stats.");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadDashboard();
+  }, [user.email]);
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="space-y-6">
+      <section className="space-y-6">
         <header>
           <p className="text-sm font-medium text-teal-700">Technician workspace</p>
           <h1 className="mt-1 text-3xl font-semibold text-slate-950">Dashboard Overview</h1>
+          <p className="mt-2 text-slate-600">A quick view of your repair services and customer requests.</p>
         </header>
 
-        {hasMissingProfileDetails ? (
-          <section className="flex flex-col gap-4 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm leading-6 text-amber-950">
-              Your profile has some missing details like phone, area, bio, or profile photo. Please update your details.
-            </p>
-            <Link
-              href="/dashboard/profile"
-              className={cn(buttonVariants(), "shrink-0 bg-teal-800 hover:bg-teal-700")}
-            >
-              Update Profile
-            </Link>
-          </section>
+        <ProfileOverview user={user} />
+
+        {errorMessage ? <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{errorMessage}</p> : null}
+        {isLoading ? <p className="text-slate-600">Loading dashboard stats...</p> : null}
+        {stats ? (
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <StatCard label="Total Services" value={stats.totalServices} />
+            <StatCard label="Approved Services" value={stats.approvedServices} />
+            <StatCard label="Pending Requests" value={stats.pendingRequests} />
+          </div>
         ) : null}
-      </div>
+      </section>
     </main>
   );
 }

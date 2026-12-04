@@ -2,23 +2,14 @@
 
 import { useEffect, useState } from "react";
 
+import ProfileOverview from "@/components/dashboard/profile-overview";
+import StatCard from "@/components/dashboard/stat-card";
 import { useDashboardUser } from "@/components/dashboard/dashboard-shell";
 import { getAdminStats } from "@/lib/admin-api";
 import type { AdminStats } from "@/types";
 
-type StatCardProps = { label: string; value: number };
-
-function StatCard({ label, value }: StatCardProps) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <p className="text-sm font-medium text-slate-500">{label}</p>
-      <p className="mt-3 text-3xl font-bold text-slate-950">{value}</p>
-    </div>
-  );
-}
-
 export default function AdminDashboard() {
-  useDashboardUser();
+  const user = useDashboardUser();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -48,6 +39,8 @@ export default function AdminDashboard() {
             Monitor users, technicians, and service approvals.
           </p>
         </div>
+
+        <ProfileOverview user={user} />
 
         {errorMessage ? (
           <p className="rounded-xl bg-red-50 p-4 text-red-700">{errorMessage}</p>
