@@ -70,8 +70,7 @@ export default function AdminUsersPage() {
     try {
       const updatedUser = await updateUserRole(
         user._id,
-        role as AdminUser["role"],
-        admin.email
+        role as AdminUser["role"]
       );
       setUsers((currentUsers) =>
         currentUsers.map((currentUser) =>

@@ -26,7 +26,7 @@ export default function CustomerDashboardPage() {
   useEffect(() => {
     async function loadDashboard() {
       try {
-        const customerBookings: Booking[] = await getCustomerBookings(user.email);
+        const customerBookings: Booking[] = await getCustomerBookings();
 
         // The same list feeds both the stat cards and the chart.
         setBookings(customerBookings);
@@ -45,7 +45,7 @@ export default function CustomerDashboardPage() {
     }
 
     loadDashboard();
-  }, [user.email]);
+  }, []);
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">

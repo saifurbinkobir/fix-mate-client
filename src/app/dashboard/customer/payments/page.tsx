@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-import { useDashboardUser } from "@/components/dashboard/dashboard-shell";
 import { getCustomerPayments } from "@/lib/payment-api";
 import type { Payment } from "@/types";
 
@@ -11,7 +10,6 @@ function formatPaidAt(date: string) {
 }
 
 export default function CustomerPaymentsPage() {
-  const user = useDashboardUser();
   const [payments, setPayments] = useState<Payment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -19,7 +17,7 @@ export default function CustomerPaymentsPage() {
   useEffect(() => {
     async function loadPayments() {
       try {
-        setPayments(await getCustomerPayments(user.email));
+        setPayments(await getCustomerPayments());
       } catch (error) {
         setErrorMessage(
           error instanceof Error ? error.message : "Unable to load your payments."
@@ -30,7 +28,7 @@ export default function CustomerPaymentsPage() {
     }
 
     loadPayments();
-  }, [user.email]);
+  }, []);
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">

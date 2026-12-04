@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
@@ -7,6 +8,10 @@ const mongodbUri = process.env.MONGODB_URI;
 if (!mongodbUri) {
   throw new Error("MONGODB_URI is not configured");
 }
+
+// The public URL of this app. It is also the JWT issuer and audience, and the
+// Express server verifies tokens against the same value.
+const betterAuthUrl = process.env.BETTER_AUTH_URL || "http://localhost:3000";
 
 const client = new MongoClient(mongodbUri);
 const db = client.db("fixmate");
@@ -19,6 +24,8 @@ if (!googleClientId || !googleClientSecret) {
 }
 
 export const auth = betterAuth({
+  baseURL: betterAuthUrl,
+  trustedOrigins: [betterAuthUrl],
   database: mongodbAdapter(db, {
     client,
   }),
@@ -49,4 +56,22 @@ export const auth = betterAuth({
   socialProviders: {
     google: { clientId: googleClientId, clientSecret: googleClientSecret },
   },
+  plugins: [
+    // Adds GET /api/auth/token (a JWT for the Express API) and /api/auth/jwks
+    // (the public key the Express server uses to verify it).
+    jwt({
+      jwt: {
+        issuer: betterAuthUrl,
+        audience: betterAuthUrl,
+        expirationTime: "1h",
+        // The payload must carry the fields the Express middleware needs.
+        definePayload: ({ user }) => ({
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+        }),
+      },
+    }),
+  ],
 });

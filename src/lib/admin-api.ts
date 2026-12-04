@@ -1,3 +1,4 @@
+import { authFetch, getApiUrl } from "@/lib/auth-fetch";
 import type {
   AdminPaymentsSummary,
   AdminStats,
@@ -5,16 +6,6 @@ import type {
   ApiResponse,
   Service,
 } from "@/types";
-
-function getApiUrl() {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-
-  if (!apiUrl) {
-    throw new Error("NEXT_PUBLIC_API_URL is not configured.");
-  }
-
-  return apiUrl;
-}
 
 async function readAdminResponse<T>(response: Response) {
   const result = (await response.json()) as ApiResponse<T>;
@@ -26,8 +17,11 @@ async function readAdminResponse<T>(response: Response) {
   return result.data;
 }
 
+// Every admin call sends the JWT; the server checks the admin role.
 export async function getAdminStats() {
-  const response = await fetch(`${getApiUrl()}/api/admin/stats`);
+  const response = await authFetch(`${getApiUrl()}/api/admin/stats`, {
+    cache: "no-store",
+  });
   const stats = await readAdminResponse<AdminStats>(response);
 
   if (!stats) throw new Error("Admin stats were not returned.");
@@ -35,13 +29,15 @@ export async function getAdminStats() {
 }
 
 export async function getAdminUsers() {
-  const response = await fetch(`${getApiUrl()}/api/admin/users`);
+  const response = await authFetch(`${getApiUrl()}/api/admin/users`, {
+    cache: "no-store",
+  });
   return (await readAdminResponse<AdminUser[]>(response)) ?? [];
 }
 
 // Every payment in the database plus the total revenue, for the admin table.
 export async function getAdminPayments() {
-  const response = await fetch(`${getApiUrl()}/api/admin/payments`, {
+  const response = await authFetch(`${getApiUrl()}/api/admin/payments`, {
     cache: "no-store",
   });
 
@@ -50,16 +46,15 @@ export async function getAdminPayments() {
   return summary;
 }
 
-export async function updateUserRole(
-  userId: string,
-  role: AdminUser["role"],
-  adminEmail: string
-) {
-  const response = await fetch(`${getApiUrl()}/api/admin/users/${userId}/role`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ role, adminEmail }),
-  });
+// The admin's own email comes from the token, so it is not sent from here.
+export async function updateUserRole(userId: string, role: AdminUser["role"]) {
+  const response = await authFetch(
+    `${getApiUrl()}/api/admin/users/${userId}/role`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ role }),
+    }
+  );
 
   const user = await readAdminResponse<AdminUser>(response);
   if (!user) throw new Error("Updated user was not returned.");
@@ -70,7 +65,9 @@ export async function getAdminServices(approvalStatus?: string) {
   const query = approvalStatus
     ? `?approvalStatus=${encodeURIComponent(approvalStatus)}`
     : "";
-  const response = await fetch(`${getApiUrl()}/api/admin/services${query}`);
+  const response = await authFetch(`${getApiUrl()}/api/admin/services${query}`, {
+    cache: "no-store",
+  });
   return (await readAdminResponse<Service[]>(response)) ?? [];
 }
 
@@ -78,11 +75,10 @@ export async function updateServiceApproval(
   serviceId: string,
   approvalStatus: "approved" | "rejected"
 ) {
-  const response = await fetch(
+  const response = await authFetch(
     `${getApiUrl()}/api/admin/services/${serviceId}/approval`,
     {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ approvalStatus }),
     }
   );

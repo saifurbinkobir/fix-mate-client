@@ -46,7 +46,6 @@ export default function UpdateProfilePage() {
     try {
       const profileImage = selectedImage ? await uploadProfileImage(selectedImage) : image;
       const updatedProfile = await updateProfile({
-        email: user.email,
         name: finalName,
         phone: phone.trim(),
         area: area.trim(),

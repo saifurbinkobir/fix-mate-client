@@ -28,8 +28,8 @@ export default function TechnicianDashboardPage() {
     async function loadDashboard() {
       try {
         const [services, technicianBookings]: [Service[], Booking[]] = await Promise.all([
-          getTechnicianServices(user.email),
-          getTechnicianBookings(user.email),
+          getTechnicianServices(),
+          getTechnicianBookings(),
         ]);
 
         // Keep the booking list so the chart can count it by status.
@@ -47,7 +47,7 @@ export default function TechnicianDashboardPage() {
     }
 
     loadDashboard();
-  }, [user.email]);
+  }, []);
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">

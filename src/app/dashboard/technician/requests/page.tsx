@@ -3,7 +3,6 @@
 import { FormEvent, useEffect, useState } from "react";
 
 import { BookingStatusBadge, PaymentStatusBadge } from "@/components/bookings/status-badge";
-import { useDashboardUser } from "@/components/dashboard/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -31,7 +30,6 @@ function formatDate(date: string) {
 }
 
 export default function TechnicianRequestsPage() {
-  const user = useDashboardUser();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [filter, setFilter] = useState<BookingFilter>("all");
   const [dialogState, setDialogState] = useState<DialogState>(null);
@@ -43,7 +41,7 @@ export default function TechnicianRequestsPage() {
   useEffect(() => {
     async function loadBookings() {
       try {
-        setBookings(await getTechnicianBookings(user.email));
+        setBookings(await getTechnicianBookings());
       } catch (error) {
         setErrorMessage(error instanceof Error ? error.message : "Unable to load requests.");
       } finally {
@@ -51,12 +49,12 @@ export default function TechnicianRequestsPage() {
       }
     }
     loadBookings();
-  }, [user.email]);
+  }, []);
 
   async function changeStatus(booking: Booking, status: BookingStatus, amount?: number) {
     setIsUpdating(true);
     try {
-      const updatedBooking = await updateBookingStatus(booking._id, user.email, status, amount);
+      const updatedBooking = await updateBookingStatus(booking._id, status, amount);
       setBookings((currentBookings) => currentBookings.map((item) => item._id === updatedBooking._id ? updatedBooking : item));
       setDialogState(null);
       toast.add({ title: "Booking updated", description: `Request is now ${status.replace("-", " ")}.`, type: "success" });

@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { BookingStatusBadge, PaymentStatusBadge } from "@/components/bookings/status-badge";
-import { useDashboardUser } from "@/components/dashboard/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -75,7 +74,6 @@ function BookingCard({ booking, isPaying, onCancel, onPay }: BookingCardProps) {
 }
 
 export default function CustomerBookingsPage() {
-  const user = useDashboardUser();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -86,7 +84,7 @@ export default function CustomerBookingsPage() {
   useEffect(() => {
     async function loadBookings() {
       try {
-        setBookings(await getCustomerBookings(user.email));
+        setBookings(await getCustomerBookings());
       } catch (error) {
         setErrorMessage(error instanceof Error ? error.message : "Unable to load bookings.");
       } finally {
@@ -94,13 +92,13 @@ export default function CustomerBookingsPage() {
       }
     }
     loadBookings();
-  }, [user.email]);
+  }, []);
 
   async function confirmCancellation() {
     if (!selectedBooking) return;
     setIsCancelling(true);
     try {
-      const updatedBooking = await cancelBooking(selectedBooking._id, user.email);
+      const updatedBooking = await cancelBooking(selectedBooking._id);
       setBookings((currentBookings) => currentBookings.map((booking) => booking._id === updatedBooking._id ? updatedBooking : booking));
       setSelectedBooking(null);
       toast.add({ title: "Request cancelled", description: "The booking has been cancelled.", type: "success" });
@@ -114,7 +112,7 @@ export default function CustomerBookingsPage() {
   async function startPayment(booking: Booking) {
     setPayingBookingId(booking._id);
     try {
-      const session = await createCheckoutSession(booking._id, user.email);
+      const session = await createCheckoutSession(booking._id);
       // Send the customer to Stripe's hosted checkout page.
       window.location.href = session.url;
     } catch (error) {

@@ -1,7 +1,7 @@
+import { authFetch, getApiUrl } from "@/lib/auth-fetch";
 import type { ApiResponse } from "@/types";
 
 export type UpdateProfileInput = {
-  email: string;
   name: string;
   phone: string;
   area: string;
@@ -9,9 +9,14 @@ export type UpdateProfileInput = {
   image: string;
 };
 
-export type UserProfile = Omit<UpdateProfileInput, "email"> & {
+export type UserProfile = {
+  name: string;
   email: string;
   role: string;
+  phone: string;
+  area: string;
+  bio: string;
+  image: string;
 };
 
 async function readProfileResponse<T>(response: Response) {
@@ -22,13 +27,10 @@ async function readProfileResponse<T>(response: Response) {
   return result.data;
 }
 
+// The email comes from the JWT on the server.
 export async function updateProfile(input: UpdateProfileInput) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (!apiUrl) throw new Error("NEXT_PUBLIC_API_URL is not configured.");
-
-  const response = await fetch(`${apiUrl}/api/users/profile`, {
+  const response = await authFetch(`${getApiUrl()}/api/users/profile`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
   const profile = await readProfileResponse<UserProfile>(response);

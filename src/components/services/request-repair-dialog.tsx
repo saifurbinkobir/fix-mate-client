@@ -59,8 +59,6 @@ export default function RequestRepairDialog({ service }: RequestRepairDialogProp
     try {
       await createBooking({
         serviceId: service._id,
-        customerName: user.name,
-        customerEmail: user.email,
         customerPhone: String(formData.get("phone") ?? "").trim(),
         address: String(formData.get("address") ?? "").trim(),
         preferredDate,

@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/lib/auth-client";
+import { clearAuthToken } from "@/lib/auth-fetch";
 import { toast } from "@/components/ui/toast";
 
 export type DashboardUser = {
@@ -105,6 +106,8 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
 
   async function handleSignOut() {
     await signOut();
+    // Drop the cached JWT too, so a later sign-in always gets a new one.
+    clearAuthToken();
     toast.add({
       title: "Signed out",
       description: "You have been signed out of FixMate.",

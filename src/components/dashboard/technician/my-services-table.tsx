@@ -45,13 +45,8 @@ import {
 } from "@/lib/service-api";
 import type { Service } from "@/types";
 
-type MyServicesTableProps = {
-  technicianEmail: string;
-};
-
 type EditServiceDialogProps = {
   service: Service | null;
-  technicianEmail: string;
   onOpenChange: (open: boolean) => void;
   onSaved: (service: Service) => void;
 };
@@ -74,7 +69,6 @@ function getStatusLabel(status: Service["approvalStatus"]) {
 
 function EditServiceDialog({
   service,
-  technicianEmail,
   onOpenChange,
   onSaved,
 }: EditServiceDialogProps) {
@@ -120,11 +114,7 @@ function EditServiceDialog({
     setIsSaving(true);
 
     try {
-      const savedService = await updateService(
-        service._id,
-        technicianEmail,
-        input
-      );
+      const savedService = await updateService(service._id, input);
       onSaved(savedService);
       onOpenChange(false);
       toast.add({
@@ -276,9 +266,7 @@ function EditServiceDialog({
   );
 }
 
-export default function MyServicesTable({
-  technicianEmail,
-}: MyServicesTableProps) {
+export default function MyServicesTable() {
   const [services, setServices] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [serviceToEdit, setServiceToEdit] = useState<Service | null>(null);
@@ -288,7 +276,7 @@ export default function MyServicesTable({
   useEffect(() => {
     async function loadServices() {
       try {
-        const technicianServices = await getTechnicianServices(technicianEmail);
+        const technicianServices = await getTechnicianServices();
         setServices(technicianServices);
       } catch (error) {
         toast.add({
@@ -302,7 +290,7 @@ export default function MyServicesTable({
     }
 
     loadServices();
-  }, [technicianEmail]);
+  }, []);
 
   async function handleAvailabilityChange(
     service: Service,
@@ -311,7 +299,6 @@ export default function MyServicesTable({
     try {
       const updatedService = await updateServiceAvailability(
         service._id,
-        technicianEmail,
         isAvailable
       );
       setServices((currentServices) =>
@@ -343,7 +330,7 @@ export default function MyServicesTable({
     setIsDeleting(true);
 
     try {
-      await deleteService(serviceToDelete._id, technicianEmail);
+      await deleteService(serviceToDelete._id);
       setServices((currentServices) =>
         currentServices.filter(
           (service) => service._id !== serviceToDelete._id
@@ -462,7 +449,6 @@ export default function MyServicesTable({
 
       <EditServiceDialog
         service={serviceToEdit}
-        technicianEmail={technicianEmail}
         onOpenChange={(open) => {
           if (!open) setServiceToEdit(null);
         }}

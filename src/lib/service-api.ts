@@ -1,3 +1,4 @@
+import { authFetch, getApiUrl } from "@/lib/auth-fetch";
 import type { ApiResponse, Service, ServiceDetails } from "@/types";
 
 export type CreateServiceInput = Omit<
@@ -6,6 +7,8 @@ export type CreateServiceInput = Omit<
   | "approvalStatus"
   | "isAvailable"
   | "createdAt"
+  | "technicianName"
+  | "technicianEmail"
 >;
 
 export type UpdateServiceInput = Omit<
@@ -18,16 +21,6 @@ export type UpdateServiceInput = Omit<
   | "createdAt"
 >;
 
-function getApiUrl() {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-
-  if (!apiUrl) {
-    throw new Error("NEXT_PUBLIC_API_URL is not configured.");
-  }
-
-  return apiUrl;
-}
-
 async function readResponse<T>(response: Response) {
   const result = (await response.json()) as ApiResponse<T>;
 
@@ -38,21 +31,21 @@ async function readResponse<T>(response: Response) {
   return result.data;
 }
 
+// Protected: the technician comes from the JWT on the server.
 export async function createService(input: CreateServiceInput) {
-  const response = await fetch(`${getApiUrl()}/api/services`, {
+  const response = await authFetch(`${getApiUrl()}/api/services`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
 
   return readResponse<Service>(response);
 }
 
-export async function getTechnicianServices(technicianEmail: string) {
-  const query = encodeURIComponent(technicianEmail);
-  const response = await fetch(
-    `${getApiUrl()}/api/services?technicianEmail=${query}`
-  );
+// Protected: returns only the signed-in technician's services.
+export async function getTechnicianServices() {
+  const response = await authFetch(`${getApiUrl()}/api/services/mine`, {
+    cache: "no-store",
+  });
 
   return (await readResponse<Service[]>(response)) ?? [];
 }
@@ -103,13 +96,11 @@ export async function getServiceById(serviceId: string) {
 
 export async function updateService(
   serviceId: string,
-  technicianEmail: string,
   input: UpdateServiceInput
 ) {
-  const response = await fetch(`${getApiUrl()}/api/services/${serviceId}`, {
+  const response = await authFetch(`${getApiUrl()}/api/services/${serviceId}`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...input, technicianEmail }),
+    body: JSON.stringify(input),
   });
 
   const service = await readResponse<Service>(response);
@@ -123,13 +114,11 @@ export async function updateService(
 
 export async function updateServiceAvailability(
   serviceId: string,
-  technicianEmail: string,
   isAvailable: boolean
 ) {
-  const response = await fetch(`${getApiUrl()}/api/services/${serviceId}`, {
+  const response = await authFetch(`${getApiUrl()}/api/services/${serviceId}`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ technicianEmail, isAvailable }),
+    body: JSON.stringify({ isAvailable }),
   });
 
   const service = await readResponse<Service>(response);
@@ -141,14 +130,9 @@ export async function updateServiceAvailability(
   return service;
 }
 
-export async function deleteService(
-  serviceId: string,
-  technicianEmail: string
-) {
-  const response = await fetch(`${getApiUrl()}/api/services/${serviceId}`, {
+export async function deleteService(serviceId: string) {
+  const response = await authFetch(`${getApiUrl()}/api/services/${serviceId}`, {
     method: "DELETE",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ technicianEmail }),
   });
 
   await readResponse<null>(response);

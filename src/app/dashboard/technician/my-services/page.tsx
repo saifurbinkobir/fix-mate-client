@@ -1,11 +1,8 @@
 "use client";
 
 import MyServicesTable from "@/components/dashboard/technician/my-services-table";
-import { useDashboardUser } from "@/components/dashboard/dashboard-shell";
 
 export default function TechnicianMyServicesPage() {
-  const user = useDashboardUser();
-
   return (
     <section className="space-y-6 p-10 sm:px-1 lg:px-8">
       <div>
@@ -16,7 +13,7 @@ export default function TechnicianMyServicesPage() {
         </p>
       </div>
 
-      <MyServicesTable technicianEmail={user.email} />
+      <MyServicesTable />
     </section>
   );
 }

@@ -1,15 +1,10 @@
+import { authFetch, getApiUrl } from "@/lib/auth-fetch";
 import type {
   ApiResponse,
   Booking,
   BookingStatus,
   CreateBookingInput,
 } from "@/types";
-
-function getApiUrl() {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (!apiUrl) throw new Error("NEXT_PUBLIC_API_URL is not configured.");
-  return apiUrl;
-}
 
 async function readBookingResponse<T>(response: Response) {
   const result = (await response.json()) as ApiResponse<T>;
@@ -19,10 +14,12 @@ async function readBookingResponse<T>(response: Response) {
   return result.data;
 }
 
-export async function createBooking(input: CreateBookingInput) {
-  const response = await fetch(`${getApiUrl()}/api/bookings`, {
+// The customer name and email are added by the server from the JWT.
+export async function createBooking(
+  input: Omit<CreateBookingInput, "customerName" | "customerEmail">
+) {
+  const response = await authFetch(`${getApiUrl()}/api/bookings`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
   const booking = await readBookingResponse<Booking>(response);
@@ -31,34 +28,26 @@ export async function createBooking(input: CreateBookingInput) {
 }
 
 async function getBookings(path: string) {
-  const response = await fetch(`${getApiUrl()}${path}`, { cache: "no-store" });
+  const response = await authFetch(`${getApiUrl()}${path}`, { cache: "no-store" });
   return (await readBookingResponse<Booking[]>(response)) ?? [];
 }
 
-export function getCustomerBookings(customerEmail: string) {
-  return getBookings(
-    `/api/bookings/my?customerEmail=${encodeURIComponent(customerEmail)}`
-  );
+export function getCustomerBookings() {
+  return getBookings("/api/bookings/my");
 }
 
-export function getTechnicianBookings(technicianEmail: string) {
-  return getBookings(
-    `/api/bookings/technician?technicianEmail=${encodeURIComponent(technicianEmail)}`
-  );
+export function getTechnicianBookings() {
+  return getBookings("/api/bookings/technician");
 }
 
 export function getAllBookings() {
   return getBookings("/api/admin/bookings");
 }
 
-export async function cancelBooking(bookingId: string, customerEmail: string) {
-  const response = await fetch(
+export async function cancelBooking(bookingId: string) {
+  const response = await authFetch(
     `${getApiUrl()}/api/bookings/${encodeURIComponent(bookingId)}/cancel`,
-    {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ customerEmail }),
-    }
+    { method: "PATCH" }
   );
   const booking = await readBookingResponse<Booking>(response);
   if (!booking) throw new Error("The cancelled booking was not returned.");
@@ -67,16 +56,14 @@ export async function cancelBooking(bookingId: string, customerEmail: string) {
 
 export async function updateBookingStatus(
   bookingId: string,
-  technicianEmail: string,
   status: BookingStatus,
   finalAmount?: number
 ) {
-  const response = await fetch(
+  const response = await authFetch(
     `${getApiUrl()}/api/bookings/${encodeURIComponent(bookingId)}/status`,
     {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ technicianEmail, status, finalAmount }),
+      body: JSON.stringify({ status, finalAmount }),
     }
   );
   const booking = await readBookingResponse<Booking>(response);
