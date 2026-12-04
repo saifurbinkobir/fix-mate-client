@@ -17,6 +17,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cancelBooking, getCustomerBookings } from "@/lib/booking-api";
+import { createCheckoutSession } from "@/lib/payment-api";
 import { toast } from "@/components/ui/toast";
 import type { Booking } from "@/types";
 
@@ -24,7 +25,17 @@ function formatDate(date: string) {
   return new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(date));
 }
 
-function BookingCard({ booking, onCancel }: { booking: Booking; onCancel: (booking: Booking) => void }) {
+type BookingCardProps = {
+  booking: Booking;
+  isPaying: boolean;
+  onCancel: (booking: Booking) => void;
+  onPay: (booking: Booking) => void;
+};
+
+function BookingCard({ booking, isPaying, onCancel, onPay }: BookingCardProps) {
+  // A booking can be paid only after the technician marked it completed.
+  const canPay = booking.status === "completed" && booking.paymentStatus === "unpaid";
+
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex gap-4">
@@ -49,6 +60,15 @@ function BookingCard({ booking, onCancel }: { booking: Booking; onCancel: (booki
         {booking.status === "requested" ? (
           <Button variant="outline" onClick={() => onCancel(booking)}>Cancel Request</Button>
         ) : null}
+        {canPay ? (
+          <Button
+            className="bg-amber-500 text-slate-950 hover:bg-amber-400"
+            disabled={isPaying}
+            onClick={() => onPay(booking)}
+          >
+            {isPaying ? "Opening Stripe..." : "Pay Now"}
+          </Button>
+        ) : null}
       </div>
     </article>
   );
@@ -60,6 +80,7 @@ export default function CustomerBookingsPage() {
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [payingBookingId, setPayingBookingId] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
@@ -90,6 +111,22 @@ export default function CustomerBookingsPage() {
     }
   }
 
+  async function startPayment(booking: Booking) {
+    setPayingBookingId(booking._id);
+    try {
+      const session = await createCheckoutSession(booking._id, user.email);
+      // Send the customer to Stripe's hosted checkout page.
+      window.location.href = session.url;
+    } catch (error) {
+      toast.add({
+        title: "Could not start payment",
+        description: error instanceof Error ? error.message : "Please try again.",
+        type: "error",
+      });
+      setPayingBookingId("");
+    }
+  }
+
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
       <section className="space-y-6">
@@ -105,7 +142,15 @@ export default function CustomerBookingsPage() {
       ) : null}
       {!isLoading && !errorMessage && bookings.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {bookings.map((booking) => <BookingCard key={booking._id} booking={booking} onCancel={setSelectedBooking} />)}
+          {bookings.map((booking) => (
+            <BookingCard
+              key={booking._id}
+              booking={booking}
+              isPaying={payingBookingId === booking._id}
+              onCancel={setSelectedBooking}
+              onPay={startPayment}
+            />
+          ))}
         </div>
       ) : null}
       <AlertDialog open={Boolean(selectedBooking)} onOpenChange={(open) => !open && setSelectedBooking(null)}>

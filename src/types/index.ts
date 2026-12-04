@@ -106,3 +106,26 @@ export type AdminStats = {
   servicesByApproval: ChartDataPoint[];
   bookingsByStatus: ChartDataPoint[];
 };
+
+// One saved Stripe payment. Amount is always the booking's final amount.
+export type Payment = {
+  _id: string;
+  bookingId: string;
+  serviceTitle: string;
+  customerName: string;
+  customerEmail: string;
+  technicianName: string;
+  technicianEmail: string;
+  amount: number;
+  currency: string;
+  transactionId: string;
+  stripeSessionId: string;
+  paymentStatus: PaymentStatus;
+  paidAt: string;
+};
+
+// Returned when a Stripe Checkout session is created.
+export type CheckoutSession = {
+  url: string;
+  sessionId: string;
+};
